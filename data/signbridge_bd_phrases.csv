@@ -1,0 +1,112 @@
+﻿ID,Category,Bangla_Sentence,English,Sign_Sequence,Service
+P001,দৈনন্দিন,আপনি কেমন আছেন?,How are you?,আপনি কেমন আছেন?,
+P002,দৈনন্দিন,আমি ভালো আছি।,I am fine.,আমি+ভালো,
+P003,দৈনন্দিন,আমি ভালো নেই।,I am not fine.,আমি+ভালো+নেই,
+P004,দৈনন্দিন,আমি অসুস্থ।,I am sick.,আমি+অসুস্থ,
+P005,দৈনন্দিন,আমি এখন সুস্থ আছি।,I am well now.,আমি+এখন+সুস্থ,
+P006,দৈনন্দিন,আপনি এখন কী করছেন?,What are you doing now?,তুমি+এখন+কাজ+কী?,
+P007,দৈনন্দিন,আমি কাজ করছি।,I am working.,আমি+কাজ,
+P008,দৈনন্দিন,আপনার নাম কী?,What is your name?,তুমি+নাম+কী?,
+P009,দৈনন্দিন,আপনি কোথায় যাচ্ছেন?,Where are you going?,তুমি+কোথায়?+যাওয়া,
+P010,দৈনন্দিন,আমি বাড়ি যাচ্ছি।,I am going home.,আমি+বাড়ি+যাওয়া,
+P011,দৈনন্দিন,আপনি কখন আসবেন?,When will you come?,তুমি+কখন?+আসা,
+P012,দৈনন্দিন,আমি কাল আসব।,I will come tomorrow.,আমি+কাল+আসা,
+P013,দৈনন্দিন,আজ আমি খুশি।,I am happy today.,আজ+আমি+খুশি,
+P014,দৈনন্দিন,আমি আজ ক্লান্ত।,I am tired today.,আমি+আজ+ক্লান্ত,
+P015,দৈনন্দিন,আমার একটু সময় দরকার।,I need some time.,আমি+সময়+দরকার,
+P016,দৈনন্দিন,দয়া করে অপেক্ষা করুন।,Please wait.,দয়া করে+অপেক্ষা,
+P017,দৈনন্দিন,"আমি বুঝতে পারিনি, আবার বলুন।","I did not understand, please repeat.",আমি+বুঝিনি+আবার বলুন,
+P018,দৈনন্দিন,"আমি বুঝেছি, ধন্যবাদ।","I understood, thank you.",আমি+বুঝেছি+ধন্যবাদ,
+P019,দৈনন্দিন,আপনার সাহায্যের জন্য ধন্যবাদ।,Thank you for your help.,সাহায্য+ধন্যবাদ,
+P020,দৈনন্দিন,আমার মা বাড়িতে আছেন।,My mother is at home.,মা+বাড়ি+আছে,
+P021,দৈনন্দিন,আমার বাবা বাড়িতে নেই।,My father is not at home.,বাবা+বাড়ি+নেই,
+P022,দৈনন্দিন,আমার ভাই অসুস্থ।,My brother is sick.,ভাই+অসুস্থ,
+P023,দৈনন্দিন,আমার বোন স্কুলে যাচ্ছে।,My sister is going to school.,বোন+স্কুল / কলেজ+যাওয়া,
+P024,দৈনন্দিন,"আসসালামু আলাইকুম, আপনি কেমন আছেন?","Salam, how are you?",আসসালামু আলাইকুম+আপনি কেমন আছেন?,
+P025,দৈনন্দিন,"শুভ সকাল, আমি ভালো আছি।","Good morning, I am fine.",শুভ সকাল+আমি+ভালো,
+P026,দৈনন্দিন,আমার কষ্ট হচ্ছে।,I am suffering.,আমি+কষ্ট,
+P027,দৈনন্দিন,আমি পানি চাই।,I want water.,আমি+পানি+দরকার,
+P028,দৈনন্দিন,"আমি ক্ষুধার্ত, খাবার দরকার।","I am hungry, I need food.",ক্ষুধা লেগেছে+খাবার,
+P029,দৈনন্দিন,এক কাপ চা দিন।,Please give a cup of tea.,এক+চা+দয়া করে,
+P030,দৈনন্দিন,আমি ভাত খেতে চাই।,I want to eat rice.,আমি+ভাত,
+P031,শিক্ষা,আমি স্কুলে যাচ্ছি।,I am going to school.,আমি+স্কুল / কলেজ+যাওয়া,education
+P032,শিক্ষা,আজ আমার ক্লাস আছে।,I have class today.,আজ+আমি+ক্লাস+আছে,education
+P033,শিক্ষা,আজ আমার পরীক্ষা আছে।,I have an exam today.,আজ+আমি+পরীক্ষা+আছে,education
+P034,শিক্ষা,কাল আমার পরীক্ষা।,I have an exam tomorrow.,কাল+আমি+পরীক্ষা,education
+P035,শিক্ষা,আমি পড়া বুঝিনি।,I did not understand the lesson.,আমি+পড়া+বুঝিনি,education
+P036,শিক্ষা,"স্যার, আমি প্রশ্ন করতে চাই।","Sir, I want to ask a question.",শিক্ষক+আমি+কী?,education
+P037,শিক্ষা,"স্যার, আবার বলুন।","Sir, please repeat.",শিক্ষক+আবার বলুন,education
+P038,শিক্ষা,"স্যার, আমি বুঝেছি।","Sir, I understood.",শিক্ষক+আমি+বুঝেছি,education
+P039,শিক্ষা,আমার বই নেই।,I do not have my book.,আমি+বই+নেই,education
+P040,শিক্ষা,আমার বই দরকার।,I need a book.,আমি+বই+দরকার,education
+P041,শিক্ষা,আমি পড়তে চাই।,I want to study.,আমি+পড়া,education
+P042,শিক্ষা,"আজ আমি অসুস্থ, ক্লাসে যেতে পারব না।","I am sick today, cannot attend class.",আজ+ক্লাস+না+অসুস্থ,education
+P043,শিক্ষা,আমার ছুটি দরকার।,I need leave.,আমি+ছুটি+দরকার,education
+P044,শিক্ষা,ক্লাস কখন শুরু হবে?,When does the class start?,ক্লাস+কখন?,education
+P045,শিক্ষা,পরীক্ষা কখন?,When is the exam?,পরীক্ষা+কখন?,education
+P046,শিক্ষা,"স্যার, আমাকে সাহায্য করুন।","Sir, please help me.",শিক্ষক+সাহায্য,education
+P047,শিক্ষা,পরীক্ষা নিয়ে আমার ভয় লাগছে।,I am afraid of the exam.,আমি+ভয়+পরীক্ষা,education
+P048,শিক্ষা,শিক্ষক কোথায়?,Where is the teacher?,শিক্ষক+কোথায়?,education
+P049,শিক্ষা,আমি পড়ার জন্য সময় চাই।,I need time to study.,আমি+পড়া+সময়+দরকার,education
+P050,শিক্ষা,ধন্যবাদ স্যার।,"Thank you, sir.",ধন্যবাদ+শিক্ষক,education
+P051,হাসপাতাল,"আমি অসুস্থ, ডাক্তার দেখাতে চাই।","I am sick, I want to see a doctor.",আমি+অসুস্থ+ডাক্তার,hospital
+P052,হাসপাতাল,আমার জ্বর হয়েছে।,I have a fever.,আমি+জ্বর,hospital
+P053,হাসপাতাল,আমার মাথাব্যথা করছে।,I have a headache.,আমি+মাথাব্যথা,hospital
+P054,হাসপাতাল,আমার পেটে ব্যথা করছে।,I have stomach pain.,আমি+পেটব্যথা,hospital
+P055,হাসপাতাল,আমার কাশি হচ্ছে।,I have a cough.,আমি+কাশি,hospital
+P056,হাসপাতাল,আমার বমি হচ্ছে।,I am vomiting.,আমি+বমি,hospital
+P057,হাসপাতাল,আমার ব্যথা করছে।,I am in pain.,আমি+ব্যথা,hospital
+P058,হাসপাতাল,আমার জ্বর ও কাশি আছে।,I have fever and cough.,আমি+জ্বর+কাশি,hospital
+P059,হাসপাতাল,আমার ওষুধ দরকার।,I need medicine.,আমি+ওষুধ+দরকার,hospital
+P060,হাসপাতাল,আমার ওষুধ শেষ।,I have run out of medicine.,ওষুধ+নেই,hospital
+P061,হাসপাতাল,আমি ডাক্তারের অ্যাপয়েন্টমেন্ট নিতে চাই।,I want a doctor's appointment.,আমি+ডাক্তার+অ্যাপয়েন্টমেন্ট,hospital
+P062,হাসপাতাল,ডাক্তার কোথায়?,Where is the doctor?,ডাক্তার+কোথায়?,hospital
+P063,হাসপাতাল,ডাক্তার কখন আসবেন?,When will the doctor come?,ডাক্তার+কখন?,hospital
+P064,হাসপাতাল,আমার রিপোর্ট দরকার।,I need my report.,আমি+রিপোর্ট / টেস্ট+দরকার,hospital
+P065,হাসপাতাল,আমি টেস্ট করাতে চাই।,I want to take a test.,আমি+রিপোর্ট / টেস্ট,hospital
+P066,হাসপাতাল,আমার ইনজেকশন দরকার।,I need an injection.,আমি+ইনজেকশন+দরকার,hospital
+P067,হাসপাতাল,"নার্স, দয়া করে সাহায্য করুন।","Nurse, please help.",নার্স+দয়া করে+সাহায্য,hospital
+P068,হাসপাতাল,"আমার মা অসুস্থ, হাসপাতালে নিতে হবে।","My mother is sick, needs hospital.",মা+অসুস্থ+হাসপাতাল,hospital
+P069,হাসপাতাল,আমার বাবার ব্যথা হচ্ছে।,My father is in pain.,বাবা+ব্যথা,hospital
+P070,হাসপাতাল,আমার রক্ত পড়ছে।,I am bleeding.,আমি+রক্ত,hospital
+P071,হাসপাতাল,আমি খুব কষ্ট পাচ্ছি।,I am suffering a lot.,আমি+কষ্ট,hospital
+P072,হাসপাতাল,আমি এখন একটু ভালো আছি।,I feel a bit better now.,আমি+এখন+ভালো,hospital
+P073,হাসপাতাল,আমি আজ সুস্থ বোধ করছি।,I feel well today.,আমি+আজ+সুস্থ,hospital
+P074,হাসপাতাল,হাসপাতাল কোথায়?,Where is the hospital?,হাসপাতাল+কোথায়?,hospital
+P075,হাসপাতাল,ডাক্তারকে ধন্যবাদ।,"Thank you, doctor.",ডাক্তার+ধন্যবাদ,hospital
+P076,কেনাকাটা,এটার দাম কত?,How much is this?,কত দাম?,
+P077,কেনাকাটা,আমি একটি জামা কিনতে চাই।,I want to buy a shirt.,আমি+এক+জামা+কিনতে চাই,
+P078,কেনাকাটা,আমি দুইটি জুতা কিনতে চাই।,I want to buy two pairs of shoes.,আমি+দুই+জুতা+কিনতে চাই,
+P079,কেনাকাটা,দাম একটু কমান।,Please reduce the price.,দাম কমান,
+P080,কেনাকাটা,আমার ছোট সাইজ দরকার।,I need a small size.,আমি+ছোট+দরকার,
+P081,কেনাকাটা,আমার বড় সাইজ দরকার।,I need a large size.,আমি+বড়+দরকার,
+P082,কেনাকাটা,আমি টাকা দিয়েছি।,I have paid.,আমি+টাকা,
+P083,কেনাকাটা,আমি মোবাইলে পেমেন্ট করব।,I will pay by mobile.,আমি+মোবাইল পেমেন্ট,
+P084,কেনাকাটা,দয়া করে ডেলিভারি দিন।,Please deliver.,দয়া করে+ডেলিভারি,
+P085,কেনাকাটা,ডেলিভারি কখন হবে?,When will it be delivered?,ডেলিভারি+কখন?,
+P086,কেনাকাটা,আমি এটা ফেরত দিতে চাই।,I want to return this.,আমি+ফেরত,
+P087,কেনাকাটা,আমি অর্ডার করতে চাই।,I want to place an order.,আমি+অর্ডার,
+P088,কেনাকাটা,আমার অর্ডার কোথায়?,Where is my order?,আমি+অর্ডার+কোথায়?,
+P089,কেনাকাটা,দোকান কোথায়?,Where is the shop?,দোকান+কোথায়?,
+P090,কেনাকাটা,আমি বাজারে যেতে চাই।,I want to go to the market.,আমি+বাজার+যাওয়া,
+P091,কেনাকাটা,আমার ব্যাগ দরকার।,I need a bag.,আমি+ব্যাগ+দরকার,
+P092,কেনাকাটা,আমার টাকা নেই।,I do not have money.,টাকা+নেই,
+P093,যাতায়াত,বাস কখন আসবে?,When will the bus come?,বাস+কখন?,
+P094,যাতায়াত,আমি রিকশায় যাব।,I will go by rickshaw.,আমি+রিকশা+যাওয়া,
+P095,যাতায়াত,ট্রেন কোথায়?,Where is the train?,ট্রেন+কোথায়?,
+P096,যাতায়াত,টয়লেট কোথায়?,Where is the toilet?,টয়লেট+কোথায়?,
+P097,যাতায়াত,আমি রাস্তা হারিয়ে ফেলেছি।,I lost my way.,আমি হারিয়ে গেছি+রাস্তা,
+P098,যাতায়াত,আমাকে বাড়ি যেতে সাহায্য করুন।,Help me get home.,বাড়ি+যাওয়া+সাহায্য,
+P099,যাতায়াত,আমি বাসে যাচ্ছি।,I am going by bus.,আমি+বাস+যাওয়া,
+P100,যাতায়াত,দয়া করে এখানে থামুন।,Please stop here.,দয়া করে+থামুন,
+P101,জরুরি,আমাকে বাঁচান!,Save me!,বাঁচান,emergency
+P102,জরুরি,আগুন লেগেছে!,There is a fire!,আগুন,emergency
+P103,জরুরি,"পুলিশ ডাকুন, আমি বিপদে আছি।","Call police, I am in danger.",পুলিশ+বিপদ,emergency
+P104,জরুরি,"আমি হারিয়ে গেছি, সাহায্য করুন।","I am lost, please help.",আমি হারিয়ে গেছি+সাহায্য,emergency
+P105,জরুরি,অ্যাম্বুলেন্স ডাকুন!,Call an ambulance!,অ্যাম্বুলেন্স+ফোন করুন,emergency
+P106,জরুরি,"আগুন লেগেছে, দ্রুত আসুন।","Fire, come quickly.",আগুন+আসা,emergency
+P107,জরুরি,"আমি ভয় পাচ্ছি, আমি বিপদে আছি।","I am scared, I am in danger.",ভয়+বিপদ,emergency
+P108,জরুরি,"রক্ত পড়ছে, অ্যাম্বুলেন্স দরকার।","Bleeding, need ambulance.",রক্ত+অ্যাম্বুলেন্স,emergency
+P109,জরুরি,পুলিশকে ফোন করুন।,Call the police.,পুলিশ+ফোন করুন,emergency
+P110,জরুরি,"আমার মা অসুস্থ, বাঁচান।","My mother is sick, please save her.",মা+অসুস্থ+বাঁচান,emergency
+P111,জরুরি,"বিপদ, দ্রুত আসুন।","Danger, come quickly.",বিপদ+আসা,emergency
