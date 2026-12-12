@@ -65,6 +65,18 @@ function showSeen(word, top) {
 }
 /* ---- শব্দ জমিয়ে বাক্য: ইশারা করলে শব্দ পাশাপাশি যোগ হয়, ইশারা বা বোতাম দিয়ে মোছা যায় ---- */
 let composeSeq = 0;
+S.lines = [];
+function renderLines() {
+  const box = $("#tLines"); if (!box) return;
+  box.innerHTML = S.lines.map((t, i) => `<div class="line"><b>${bn(i + 1)}.</b> <span>${esc(t)}</span><button class="lx gz" data-li="${i}" title="এই লাইন মুছুন">×</button></div>`).join("");
+}
+// দাড়ি: এখনকার শব্দগুলো একটা লাইন হয়ে জমা থাকে, তারপর নতুন শব্দ নতুন লাইনে
+function endLine() {
+  if (!S.words.length) return;
+  let t = (S.sentence || S.words.join(" ")).trim();
+  if (!/[।?!]$/.test(t)) t += "।";
+  S.lines.push(t); S.words = []; renderWords(); renderLines();
+}
 function renderWords() {
   const chips = S.words.map((w, i) => `<button class="wc gz" data-wi="${i}" title="এই শব্দ মুছুন">${esc(w)} ×</button>`).join("");
   $$(".wchips").forEach((e) => (e.innerHTML = chips));
@@ -76,12 +88,12 @@ function renderWords() {
   }).catch(() => {});
 }
 const addWord = (w) => { S.words.push(w); renderWords(); };
-const undoWord = () => { S.words.pop(); renderWords(); };
+const undoWord = () => { if (!S.words.length && S.lines.length) { S.lines.pop(); renderLines(); return; } S.words.pop(); renderWords(); };
 const removeWordAt = (i) => { S.words.splice(i, 1); renderWords(); };
-const clearWords = () => { S.words = []; renderWords(); };
-const sayWords = () => { if (S.words.length) say(S.sentence || S.words.join(" ")); };
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-wi]"); if (b) removeWordAt(+b.dataset.wi); });
-$("#tUndo").onclick = undoWord; $("#tClr").onclick = clearWords; $("#tSay").onclick = sayWords;
+const clearWords = () => { S.words = []; S.lines = []; renderWords(); renderLines(); };
+const sayWords = () => { const all = [...S.lines, ...(S.words.length ? [S.sentence || S.words.join(" ")] : [])].join(" "); if (all) say(all); };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-wi]"); if (b) removeWordAt(+b.dataset.wi); const l = e.target.closest("[data-li]"); if (l) { S.lines.splice(+l.dataset.li, 1); renderLines(); } });
+$("#tDot").onclick = endLine; $("#tUndo").onclick = undoWord; $("#tClr").onclick = clearWords; $("#tSay").onclick = sayWords;
 
 function accepted(word, top) {
   showSeen(word, top);
@@ -91,7 +103,7 @@ function accepted(word, top) {
   // বাকি সব শব্দ বাক্যে পাশাপাশি যোগ হবে
   if (word === "মুছুন") { if (S.words.length) undoWord(); }          // শেষ শব্দটি মুছবে
   else if (word === "না" && S.words.length) clearWords();             // "না" = সব মুছে নতুন করে
-  else if (word === "পাঠান") sayWords();                              // হোমে "পাঠান" = পড়ে শোনাও
+  else if (word === "পাঠান") { endLine(); sayWords(); }                              // হোমে "পাঠান" = পড়ে শোনাও
   else addWord(word);
 }
 function signStep(res, now) {
@@ -183,7 +195,7 @@ function renderTop() {
   $("#logoutBtn")?.addEventListener("click", logout);
 }
 async function route() {
-  S.cleanup?.(); S.cleanup = null; S.onWord = null; S.tray = false; S.words = []; renderWords(); $("#tray").hidden = true;
+  S.cleanup?.(); S.cleanup = null; S.onWord = null; S.tray = false; S.words = []; renderWords(); renderLines(); $("#tray").hidden = true;
   const h = location.hash || "#/";
   if (!S.user && S.token) { try { S.user = await api("/me", { noAuth: true }); } catch { S.token = ""; localStorage.removeItem("sb_token"); } }
   if (!S.user && h !== "#/login") { location.hash = "#/login"; return; }

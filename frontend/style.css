@@ -170,3 +170,8 @@ body[data-site]:not([data-site=home]) .top{border-bottom:3px solid var(--leaf)}
 
 /* পাসওয়ার্ড ঘর: টাইপ করা যায় (বাংলা/ইংরেজি দুই কিবোর্ডেই), অক্ষর বিন্দু হয়ে দেখায় */
 .pwmask{-webkit-text-security:disc;text-security:disc;font-family:Arial,system-ui,sans-serif;letter-spacing:2px}
+
+.tray .lines{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:220px;overflow:auto}
+.tray .line{display:flex;gap:8px;align-items:flex-start;background:var(--raise);border-radius:12px;padding:8px 12px;font-family:"Anek Bangla","Nirmala UI",sans-serif;font-size:20px;font-weight:600;line-height:1.4}
+.tray .line b{color:var(--leaf)}.tray .line span{flex:1}
+.tray .lx{border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;line-height:1}
