@@ -210,3 +210,9 @@ body[data-site]:not([data-site=home]) .top{border-bottom:3px solid var(--leaf)}
 @keyframes ePull{50%{transform:scale(.8)}}
 .sgt{display:none}
 html,body{overflow-x:hidden}.view{min-width:0}.chat,.bub{min-width:0}.signrow,.signcards{min-width:0;max-width:100%}.signcards{position:relative}
+.signcards{flex-wrap:wrap;overflow:visible;gap:8px}
+.sg{flex:0 0 96px;padding:4px}
+.sgm{aspect-ratio:1/1}
+.sgm .em{font-size:46px}
+.sg figcaption{font-size:14px;margin-top:2px}
+.signplay{align-self:flex-start;padding:6px 14px;font-size:15px}

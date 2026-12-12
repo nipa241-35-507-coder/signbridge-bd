@@ -349,12 +349,7 @@ def sign_reply(p, kind, text, payload):
     ty = p["type"]; t = text or ""
     if kind == "order":
         pl = payload or {}
-        g = ["ধন্যবাদ", "অর্ডার", "ঠিক আছে"]
-        for it in (pl.get("items") or [])[:3]:
-            g += [it.get("name", "")] + _num(it.get("qty", 1))
-        g += ["টাকা"] + _num(pl.get("total", 0))
-        m = _re.search(r"([০-৯0-9]+)\s*মিনিট", i.get("extra", "") or "")
-        g += ["ডেলিভারি"] + (_num(m.group(1)) + ["মিনিট"] if m else ["আছে"])
+        g = ["ধন্যবাদ", "অর্ডার", "ঠিক আছে", "টাকা"] + _num(pl.get("total", 0)) + ["ডেলিভারি"]
         return _fix_words(g)
     if ty == "hospital":
         for d in i.get("docs", []):
