@@ -174,3 +174,25 @@ export function animate(cv, sign, ms = 3000) {
   raf = requestAnimationFrame(step);
   return () => { stop = true; cancelAnimationFrame(raf); paint(cv, sign, 0.35); };
 }
+
+
+/* ---------------- ইমোজি-আঙুলের ইশারা (কার্ডে দেখানো হয়) ---------------- */
+const EMO_NUM = { "শূন্য": "✊", "এক": "☝️", "দুই": "✌️", "তিন": "🤟", "চার": "🖖", "পাঁচ": "🖐️", "ছয়": "🤙", "সাত": "🤏", "আট": "✋", "নয়": "👆", "দশ": "👍" };
+const EMO_WORD = { "ধন্যবাদ": "🙏", "ঠিক আছে": "👌", "ফোন করুন": "🤙", "হ্যাঁ": "👍", "নমস্কার": "🙏", "স্বাগতম": "🤲", "বিদায়": "👋", "হ্যালো / হাই": "👋" };
+export function emojiSign(word, desc) {
+  const t = !desc || /BdSL|নিশ্চিত হয়ে/.test(desc) ? "" : desc;
+  const motion = t ? motionFrom(t, [0, 0, 0, 0, 0]) : "wave";
+  const e = EMO_NUM[word] || EMO_WORD[word] || (() => {
+    const two = has(t, "দুই হাত", "দুই হাতের", "দুটো");
+    if (has(t, "বুড়ো আঙুল ওপরে")) return "👍";
+    if (has(t, "জোড়")) return "🙏";
+    if (has(t, "তর্জনী") && has(t, "মধ্যমা")) return "✌️";
+    if (has(t, "তর্জনী") && has(t, "নির্দেশ", "সামনে")) return "👉";
+    if (has(t, "তর্জনী")) return two ? "☝️☝️" : "☝️";
+    if (has(t, "মুঠো")) return two ? "🤜🤛" : "✊";
+    if (has(t, "ঘষ", "টোকা")) return "🤏";
+    if (has(t, "খোলা", "তালু", "পাঁচ আঙুল")) return two ? "🤲" : (motion === "wave" ? "👋" : "🖐️");
+    return t ? "🤚" : "✋";
+  })();
+  return { e, motion };
+}

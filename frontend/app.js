@@ -1,4 +1,4 @@
-import { buildSign, buildRecorded, paint, animate } from "./hand.js?v=16";
+import { emojiSign } from "./hand.js?v=17";
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 /* ============ settings ============ */
@@ -352,27 +352,23 @@ async function ensureMotions(msgs) {
 }
 function signStrip(ws) {
   const items = ws.map((w) => ({ w })); if (!items.length) return "";
-  return `<div class=\"signrow\"><div class=\"signcards\">${items.map((d) => `<figure class=\"sg\" data-w=\"${esc(d.w)}\"><div class=\"sgm\"><canvas class=\"sgc\"></canvas></div><figcaption>${esc(d.w)}</figcaption><small class=\"sgt\"></small></figure>`).join("")}</div><button class=\"btn gz signplay\" type=\"button\">▶ ইশারায় আবার দেখুন</button></div>`;
+  return `<div class=\"signrow\"><div class=\"signcards\">${items.map((d) => `<figure class=\"sg\" data-w=\"${esc(d.w)}\"><div class=\"sgm\"><span class=\"em\"></span></div><figcaption>${esc(d.w)}</figcaption><small class=\"sgt\"></small></figure>`).join("")}</div><button class=\"btn gz signplay\" type=\"button\">▶ ইশারায় আবার দেখুন</button></div>`;
 }
-const SIGNOBJ = new WeakMap();
 function hydrateSigns(root) {
   for (const f of root.querySelectorAll(".sg:not([data-ok])")) {
-    f.dataset.ok = 1; const w = f.dataset.w, d = (SIGNDICT || []).find((x) => x.w === w), cv = f.querySelector("canvas");
-    const sign = MOTION[w] ? buildRecorded(MOTION[w]) : buildSign(w, d?.desc);
-    SIGNOBJ.set(f, sign); paint(cv, sign, 0.35);
-    f.querySelector(".sgt").textContent = MOTION[w] ? "আপনার রেকর্ড" : sign.generic ? "নমুনা — প্রশিক্ষণে রেকর্ড করুন" : "আনুমানিক ইশারা";
+    f.dataset.ok = 1; const w = f.dataset.w, d = (SIGNDICT || []).find((x) => x.w === w), z = emojiSign(w, d?.desc);
+    f.querySelector(".em").textContent = z.e; f.dataset.m = z.motion;
   }
 }
+const nod = (f) => { f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 2200); };
 async function playSigns(row) {
   if (!row || row.dataset.busy) return; row.dataset.busy = "1";
   for (const f of row.querySelectorAll(".sg")) {
-    const sign = SIGNOBJ.get(f); if (!sign) continue;
-    f.classList.add("on"); f.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    const stop = animate(f.querySelector("canvas"), sign, 2200); await sleep(2300); stop(); f.classList.remove("on");
+    f.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); nod(f); await sleep(2300);
   }
   delete row.dataset.busy;
 }
-document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); const f = e.target.closest(".sg"); if (f && SIGNOBJ.get(f)) { f.classList.add("on"); const st = animate(f.querySelector("canvas"), SIGNOBJ.get(f), 2200); setTimeout(() => { st(); f.classList.remove("on"); }, 2300); } });
+document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); else { const f = e.target.closest(".sg"); if (f) nod(f); } });
 function bubble(m) {
   const mine = m.sender === "user", strip = mine ? "" : signStrip(wordsOf(m));
   const body = mine || !strip ? esc(m.text) : strip + `<details class="wtxt"><summary>লেখা দেখুন</summary>${esc(m.text)}</details>`;
@@ -384,7 +380,7 @@ function startPolling(id, chat, onNew) {
     try {
       await ensureSignDict();
       const ms = await api(`/thread/${id}?after=${last}`);
-      await ensureMotions(ms.filter((m) => m.sender === "provider"));
+      
       for (const m of ms) { last = m.id; chat.insertAdjacentHTML("beforeend", bubble(m)); hydrateSigns(chat); if (m.sender === "provider") { say(m.text); onNew?.(m); } }
       if (ms.length) { chat.scrollTop = chat.scrollHeight; if (ms[ms.length - 1].sender === "provider") playSigns([...chat.querySelectorAll(".signrow")].pop()); }   // নতুন উত্তরের ইশারা নিজে চলবে
     } catch {}
