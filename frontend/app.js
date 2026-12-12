@@ -2,7 +2,7 @@ import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 
 /* ============ settings ============ */
 const T = 24, HAND = 65, FEAT = 130, WIN_MS = 1000;      // window = last 1 second of hand motion
-const CFG = { CONFIRM: 2, COOLDOWN: 1400, STEP: 350, MIN_FRAMES: 12, PINCH: 0.38, FIST_HOLD: 1000 };
+const CFG = { CONFIRM: 2, COOLDOWN: 600, STEP: 250, MIN_FRAMES: 10, REPEAT_MS: 2500, PINCH: 0.38, FIST_HOLD: 1000 };
 const NUM = { "এক": 1, "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "ছয়": 6, "সাত": 7, "আট": 8, "নয়": 9, "দশ": 10 };
 const ESSENTIAL = ["এক","দুই","তিন","চার","পাঁচ","ছয়","সাত","আট","হ্যাঁ","না","অর্ডার","পাঠান","মুছুন","ফিরে যান","ঠিক আছে",
   "ধন্যবাদ","সাহায্য","আমি","দরকার","ডাক্তার","জ্বর","ব্যথা","শিক্ষক","বুঝিনি","আবার বলুন","বুঝেছি","খাবার","পানি","হাসপাতাল"];
@@ -19,7 +19,7 @@ const beep = () => { try { const a = new AudioContext(), o = a.createOscillator(
 const S = {
   token: localStorage.getItem("sb_token") || "", user: null, onWord: null, cleanup: null,
   mode: "sign", buf: [], rec: null, busy: false, cool: 0, pending: { label: "", n: 0 }, lastPred: 0,
-  cam: false, fistSince: 0, pinch: false, cx: 0, cy: 0, stats: {}, hasModel: false,
+  words: [], sentence: "", tray: false, cam: false, fistSince: 0, pinch: false, cx: 0, cy: 0, stats: {}, hasModel: false,
 };
 
 async function api(path, o = {}) {
@@ -63,13 +63,40 @@ function showSeen(word, top) {
   const w = $("#seenWord"); w.textContent = word; w.classList.remove("fresh"); void w.offsetWidth; w.classList.add("fresh");
   $("#seenTop").innerHTML = (top || []).map((t) => `<span>${esc(t.label)} ${bn(Math.round(t.score * 100))}%</span>`).join("");
 }
+/* ---- শব্দ জমিয়ে বাক্য: ইশারা করলে শব্দ পাশাপাশি যোগ হয়, ইশারা বা বোতাম দিয়ে মোছা যায় ---- */
+let composeSeq = 0;
+function renderWords() {
+  const chips = S.words.map((w, i) => `<button class="wc gz" data-wi="${i}" title="এই শব্দ মুছুন">${esc(w)} ×</button>`).join("");
+  $$(".wchips").forEach((e) => (e.innerHTML = chips));
+  if (!S.words.length) { S.sentence = ""; $$(".sentence").forEach((e) => (e.textContent = "ইশারা করুন…")); return; }
+  S.sentence = S.words.join(" "); $$(".sentence").forEach((e) => (e.textContent = S.sentence));   // সঙ্গে সঙ্গে দেখাও
+  const me = ++composeSeq;
+  api("/compose", { method: "POST", body: { words: [...S.words] } }).then((r) => {
+    if (me === composeSeq) { S.sentence = r.sentence; $$(".sentence").forEach((e) => (e.textContent = r.sentence)); }
+  }).catch(() => {});
+}
+const addWord = (w) => { S.words.push(w); renderWords(); };
+const undoWord = () => { S.words.pop(); renderWords(); };
+const removeWordAt = (i) => { S.words.splice(i, 1); renderWords(); };
+const clearWords = () => { S.words = []; renderWords(); };
+const sayWords = () => { if (S.words.length) say(S.sentence || S.words.join(" ")); };
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-wi]"); if (b) removeWordAt(+b.dataset.wi); });
+$("#tUndo").onclick = undoWord; $("#tClr").onclick = clearWords; $("#tSay").onclick = sayWords;
+
 function accepted(word, top) {
   showSeen(word, top);
   if (word === "ফিরে যান" && location.hash !== "#/") { history.back(); return; }
-  S.onWord?.(word);
+  if (S.onWord?.(word) === true) return;          // পেজ নিজে কাজে লাগিয়েছে (যেমন নম্বর = সেবা খোলা)
+  if (!S.tray) return;
+  // বাকি সব শব্দ বাক্যে পাশাপাশি যোগ হবে
+  if (word === "মুছুন") { if (S.words.length) undoWord(); }          // শেষ শব্দটি মুছবে
+  else if (word === "না" && S.words.length) clearWords();             // "না" = সব মুছে নতুন করে
+  else if (word === "পাঠান") sayWords();                              // হোমে "পাঠান" = পড়ে শোনাও
+  else addWord(word);
 }
 function signStep(res, now) {
   const { f, present: p } = frameFeat(res);
+  if (!p) S.gap = true;
   S.buf.push({ f, present: p, t: now }); while (S.buf.length && now - S.buf[0].t > WIN_MS + 200) S.buf.shift();
   if (S.rec) { S.rec.frames.push({ f, present: p, t: now }); return; }
   if (S.busy || now < S.cool || now - S.lastPred < CFG.STEP || !S.hasModel) return;
@@ -80,7 +107,12 @@ function signStep(res, now) {
     S.busy = false; if (S.mode !== "sign" || !r.label) return;
     if (!r.ok) { S.pending = { label: "", n: 0 }; return; }
     S.pending = S.pending.label === r.label ? { label: r.label, n: S.pending.n + 1 } : { label: r.label, n: 1 };
-    if (S.pending.n >= CFG.CONFIRM) { S.pending = { label: "", n: 0 }; S.cool = performance.now() + CFG.COOLDOWN; S.buf = []; accepted(r.label, r.top); }
+    if (S.pending.n >= CFG.CONFIRM) {
+      S.pending = { label: "", n: 0 }; S.buf = []; const t = performance.now();
+      // একই ইশারা হাত না নামিয়ে ধরে রাখলে বারবার যোগ হবে না; পরের শব্দের ইশারা সঙ্গে সঙ্গে ধরবে
+      if (r.label === S.lastLabel && !S.gap && t - S.lastAt < CFG.REPEAT_MS) { S.cool = t + 400; }
+      else { S.cool = t + CFG.COOLDOWN; S.lastLabel = r.label; S.lastAt = t; S.gap = false; accepted(r.label, r.top); }
+    }
   }).catch(() => { S.busy = false; });
 }
 
@@ -151,7 +183,7 @@ function renderTop() {
   $("#logoutBtn")?.addEventListener("click", logout);
 }
 async function route() {
-  S.cleanup?.(); S.cleanup = null; S.onWord = null;
+  S.cleanup?.(); S.cleanup = null; S.onWord = null; S.tray = false; S.words = []; renderWords(); $("#tray").hidden = true;
   const h = location.hash || "#/";
   if (!S.user && S.token) { try { S.user = await api("/me", { noAuth: true }); } catch { S.token = ""; localStorage.removeItem("sb_token"); } }
   if (!S.user && h !== "#/login") { location.hash = "#/login"; return; }
@@ -185,7 +217,7 @@ function viewLogin(v) {
     <div class="card"><div class="tabs2"><button class="on" data-m="login">লগইন</button><button data-m="register">নতুন অ্যাকাউন্ট</button></div>
     <div class="field" id="fName" hidden><label>আপনার নাম</label><input class="inp" id="name" autocomplete="name"></div>
     <div class="field"><label>ইউজারনেম</label><input class="inp" id="un" autocomplete="username"></div>
-    <div class="field"><label>পাসওয়ার্ড</label><div class="pwrow"><input class="inp" id="pw" type="password" autocomplete="current-password" lang="en" inputmode="text" autocapitalize="off" spellcheck="false"><button type="button" id="eye">দেখান</button></div><div class="warn" id="pwWarn" hidden>বাংলা কিবোর্ড চালু আছে মনে হচ্ছে। ইংরেজি লেআউটে যেতে Alt+Shift চাপুন।</div></div>
+    <div class="field"><label>পাসওয়ার্ড</label><div class="pwrow"><input class="inp pwmask" id="pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">দেখান</button></div><div class="warn" id="pwWarn" hidden>বাংলা কিবোর্ড চালু আছে মনে হচ্ছে। ইংরেজি লেআউটে যেতে Alt+Shift চাপুন।</div></div>
     <button class="btn primary big" id="go" style="width:100%">লগইন করুন</button><div class="err" id="err"></div>
     <div class="demos"><button type="button" data-u="demo" data-p="demo123">ডেমো ব্যবহারকারী</button><button type="button" data-u="rest1" data-p="provider123">রেস্টুরেন্ট</button><button type="button" data-u="teach1" data-p="provider123">শিক্ষক</button><button type="button" data-u="hosp1" data-p="provider123">হাসপাতাল</button></div><p class="lock">🔒 পাসওয়ার্ড এনক্রিপ্ট করে রাখা হয়। এগুলো শুধু পরীক্ষার অ্যাকাউন্ট।</p></div></div>`;
   $$(".tabs2 button", v).forEach((b) => b.onclick = () => {
@@ -201,7 +233,7 @@ function viewLogin(v) {
       location.hash = r.user.role === "provider" ? "#/inbox" : "#/";
     } catch (e) { $("#err").textContent = e.message; }
   };
-  $("#eye").onclick = () => { const p = $("#pw"), s = p.type === "password"; p.type = s ? "text" : "password"; $("#eye").textContent = s ? "লুকান" : "দেখান"; p.focus(); };
+  $("#eye").onclick = () => { const p = $("#pw"), s = p.classList.contains("pwmask"); p.classList.toggle("pwmask", !s); $("#eye").textContent = s ? "লুকান" : "দেখান"; p.focus(); };
   $("#pw").oninput = () => { $("#pwWarn").hidden = !/[^\x00-\x7F]/.test($("#pw").value); };
   $$(".demos button", v).forEach((b) => b.onclick = () => { $("#un").value = b.dataset.u; $("#pw").value = b.dataset.p; $("#pwWarn").hidden = true; mode = "login"; submit(); });
   $("#go").onclick = submit; $("#pw").onkeydown = (e) => e.key === "Enter" && submit();
@@ -221,8 +253,9 @@ function viewHome(v) {
   S.onWord = (w) => {
     const n = NUM[w];
     const d = n === 1 || w === "খাবার" ? "food" : n === 2 || ["শিক্ষক", "শিক্ষা", "ক্লাস", "পড়া"].includes(w) ? "edu" : n === 3 || ["ডাক্তার", "হাসপাতাল", "অসুস্থ"].includes(w) ? "health" : null;
-    if (d) location.hash = "#/" + d;
+    if (d) { location.hash = "#/" + d; return true; }
   };
+  S.tray = true; $("#tray").hidden = false; renderWords();
 }
 const LISTS = {
   shop: { type: "shop", title: "দোকান বেছে নিন", sub: "ইশারায় নম্বর দেখান, দোকানের জিনিস কিনুন।" },
@@ -302,26 +335,17 @@ async function viewRestaurant(v, id, base = "food") {
   };
   v.onclick = (e) => { const b = e.target.closest("[data-n]"); if (!b) return; add(+b.dataset.n, b.dataset.d ? +b.dataset.d : 1); };
   $("#send").onclick = send; $("#clr").onclick = clear; draw();
-  S.onWord = (w) => { if (NUM[w]) add(NUM[w]); else if (["অর্ডার", "পাঠান", "হ্যাঁ", "ঠিক আছে"].includes(w)) send(); else if (["না", "মুছুন"].includes(w)) clear(); };
+  S.onWord = (w) => { if (NUM[w]) add(NUM[w]); else if (["অর্ডার", "পাঠান", "হ্যাঁ", "ঠিক আছে"].includes(w)) send(); else if (["না", "মুছুন"].includes(w)) clear(); return true; };
 }
 
 /* ============ chat with teacher / hospital, and free translation ============ */
 function draftBox({ onSend, sendLabel }) {
-  let words = [], seq = 0;
   const box = $("#draft");
-  box.innerHTML = `<div class="wchips" id="wchips"></div><div class="sentence" id="sentence">ইশারা করুন…</div>
+  box.innerHTML = `<div class="wchips"></div><div class="sentence">ইশারা করুন…</div>
     <div class="row"><button class="btn primary gz" id="dSend">${sendLabel}</button><button class="btn gz" id="dUndo">শেষ শব্দ মুছুন</button><button class="btn gz" id="dClr">সব মুছুন</button></div>`;
-  const update = async () => {
-    $("#wchips").innerHTML = words.map((w) => `<span>${esc(w)}</span>`).join("");
-    if (!words.length) { $("#sentence").textContent = "ইশারা করুন…"; return; }
-    const me = ++seq;
-    try { const r = await api("/compose", { method: "POST", body: { words } }); if (me === seq) $("#sentence").textContent = r.sentence; } catch {}
-  };
-  const api2 = {
-    push: (w) => { words.push(w); update(); }, clear: () => { words = []; update(); }, undo: () => { words.pop(); update(); },
-    get words() { return words; }, get text() { return $("#sentence").textContent; },
-  };
-  $("#dSend").onclick = () => onSend(api2); $("#dUndo").onclick = api2.undo; $("#dClr").onclick = api2.clear;
+  S.tray = true; renderWords();
+  const api2 = { push: addWord, clear: clearWords, undo: undoWord, get words() { return S.words; }, get text() { return S.sentence || S.words.join(" "); } };
+  $("#dSend").onclick = () => onSend(api2); $("#dUndo").onclick = undoWord; $("#dClr").onclick = clearWords;
   return api2;
 }
 const QUICK = {
@@ -340,15 +364,17 @@ async function viewChat(v, base, id) {
   v.onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) post(b.dataset.t); };
   S.onWord = (w) => {
     if (["পাঠান", "ঠিক আছে"].includes(w) || (w === "হ্যাঁ" && d.words.length)) $("#dSend").click();
-    else if (["মুছুন"].includes(w) || (w === "না" && d.words.length)) d.clear();
+    else if (w === "মুছুন") d.undo();                                  // শেষ শব্দ মুছবে
+    else if (w === "না" && d.words.length) d.clear();                  // সব মুছবে
     else if (["হ্যাঁ", "না"].includes(w) && !d.words.length) post(w + "।", [w]);
     else d.push(w);
+    return true;
   };
 }
 function viewLive(v) {
   v.innerHTML = `<h1>লাইভ অনুবাদ</h1><p class="sub">ইশারা করলে শব্দগুলো মিলে বাংলা বাক্য হবে। কাউকে শোনাতে “পড়ে শোনান” চাপুন।</p><div class="draft" id="draft"></div>`;
   const d = draftBox({ sendLabel: "পড়ে শোনান", onSend: (x) => x.words.length && say(x.text) });
-  S.onWord = (w) => { if (w === "মুছুন") d.clear(); else if (w === "পাঠান") $("#dSend").click(); else d.push(w); };
+  S.onWord = (w) => { if (w === "মুছুন") d.undo(); else if (w === "না" && d.words.length) d.clear(); else if (w === "পাঠান") $("#dSend").click(); else d.push(w); return true; };
 }
 
 /* ============ training ============ */

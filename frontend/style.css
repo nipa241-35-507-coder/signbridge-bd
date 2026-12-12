@@ -112,7 +112,11 @@ body.nocam .dock{display:none}
 .draft{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 18px}
 .draft .sentence{font-family:"Anek Bangla","Nirmala UI",sans-serif;font-size:30px;font-weight:600;line-height:1.4;min-height:44px}
 .wchips{display:flex;gap:6px;flex-wrap:wrap;min-height:30px;margin-bottom:6px}
-.wchips span{background:var(--raise);border-radius:999px;padding:0 12px;font-size:15px}
+.wchips span,.wchips .wc{background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:16px;font-family:inherit;cursor:pointer}
+.wchips .wc:hover,.wchips .wc.hover{background:#fde7ea;border-color:#F2495A}
+.tray{margin-top:12px;padding:12px 16px}
+.tray-h{font-weight:600;margin-bottom:6px}.tray-h small{font-weight:400;color:var(--mute);font-size:13px}
+.tray .sentence{font-family:"Anek Bangla","Nirmala UI",sans-serif;font-size:24px;font-weight:600;line-height:1.4;min-height:36px}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* training */
@@ -163,3 +167,6 @@ body[data-site]:not([data-site=home]) .top{border-bottom:3px solid var(--leaf)}
 
 .addnew{display:inline-block;margin-top:18px;border-style:dashed;color:var(--leaf)}
 .joinf{max-width:640px;display:flex;flex-direction:column;gap:12px;padding:20px}.joinf label{display:flex;flex-direction:column;gap:6px;font-weight:600}.joinf textarea{resize:vertical;font:inherit}
+
+/* পাসওয়ার্ড ঘর: টাইপ করা যায় (বাংলা/ইংরেজি দুই কিবোর্ডেই), অক্ষর বিন্দু হয়ে দেখায় */
+.pwmask{-webkit-text-security:disc;text-security:disc;font-family:Arial,system-ui,sans-serif;letter-spacing:2px}
