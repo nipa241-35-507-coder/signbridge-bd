@@ -323,17 +323,54 @@ async function viewList(v, base) {
 }
 
 /* ============ restaurant: order by number ============ */
+/* ---- উত্তরে ইশারা: উত্তরের শব্দ ডিকশনারির সঙ্গে মিলিয়ে ইশারার কার্ড (frontend/signs/<ID>.mp4) ---- */
+let SIGNDICT = null;
+const normT = (t) => String(t).replace(/[।,.?!:;()"'“”\/\-–—]/g, " ").replace(/\s+/g, " ").trim();
+async function ensureSignDict() {
+  if (SIGNDICT) return;
+  try { const s = await api("/signs"); SIGNDICT = s.map((x) => ({ id: x.ID, w: x.Bangla_Word, toks: normT(x.Bangla_Word).split(" ") })).sort((a, b) => b.toks.length - a.toks.length); }
+  catch { SIGNDICT = []; }
+}
+function signsFor(text) {
+  const ts = normT(text).split(" "), out = [];
+  for (let i = 0; i < ts.length;) {
+    const hit = (SIGNDICT || []).find((d) => i + d.toks.length <= ts.length && d.toks.every((t, k) => ts[i + k] === t));
+    if (hit) { out.push(hit); i += hit.toks.length; } else i++;
+  }
+  return out;
+}
+function signStrip(text) {
+  const items = signsFor(text); if (!items.length) return "";
+  return `<div class="signrow"><div class="signcards">${items.map((d) => `<figure class="sg"><div class="sgm"><video muted playsinline preload="auto" loop src="/signs/${esc(d.id)}.mp4"></video></div><figcaption>${esc(d.w)}</figcaption></figure>`).join("")}</div><button class="btn gz signplay" type="button">▶ ইশারায় চালান</button></div>`;
+}
+document.addEventListener("error", (e) => {
+  const v = e.target; if (v.tagName !== "VIDEO" || !v.closest(".sg")) return;
+  const w = v.closest(".sg").querySelector("figcaption").textContent;
+  v.parentElement.innerHTML = `<div class="sgx"><span>${esc(w)}</span><small>ইশারা ভিডিও এখনো যোগ হয়নি</small></div>`;
+}, true);
+async function playSigns(row) {
+  if (!row || row.dataset.busy) return; row.dataset.busy = "1";
+  for (const f of row.querySelectorAll(".sg")) {
+    f.classList.add("on"); f.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    const vd = f.querySelector("video"); let ms = 1400;
+    if (vd) { try { vd.currentTime = 0; await vd.play(); ms = Math.min(4000, Math.max(1500, (vd.duration || 2) * 1000)); } catch {} }
+    await sleep(ms); vd?.pause(); f.classList.remove("on");
+  }
+  delete row.dataset.busy;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); });
 function bubble(m) {
   const mine = m.sender === "user";
-  return `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}<small>${mine ? "আপনি" : m.payload?.auto ? "সেবাদাতা (স্বয়ংক্রিয়)" : "সেবাদাতা"}</small></div>`;
+  return `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}${mine ? "" : signStrip(m.text)}<small>${mine ? "আপনি" : m.payload?.auto ? "সেবাদাতা (স্বয়ংক্রিয়)" : "সেবাদাতা"}</small></div>`;
 }
 function startPolling(id, chat, onNew) {
   let last = 0;
   const poll = async () => {
     try {
+      await ensureSignDict();
       const ms = await api(`/thread/${id}?after=${last}`);
       for (const m of ms) { last = m.id; chat.insertAdjacentHTML("beforeend", bubble(m)); if (m.sender === "provider") { say(m.text); onNew?.(m); } }
-      if (ms.length) chat.scrollTop = chat.scrollHeight;
+      if (ms.length) { chat.scrollTop = chat.scrollHeight; if (ms[ms.length - 1].sender === "provider") playSigns([...chat.querySelectorAll(".signrow")].pop()); }   // নতুন উত্তরের ইশারা নিজে চলবে
     } catch {}
   };
   poll(); const iv = setInterval(poll, 2000); S.cleanup = () => clearInterval(iv); return poll;

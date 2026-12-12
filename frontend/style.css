@@ -175,3 +175,13 @@ body[data-site]:not([data-site=home]) .top{border-bottom:3px solid var(--leaf)}
 .tray .line{display:flex;gap:8px;align-items:flex-start;background:var(--raise);border-radius:12px;padding:8px 12px;font-family:"Anek Bangla","Nirmala UI",sans-serif;font-size:20px;font-weight:600;line-height:1.4}
 .tray .line b{color:var(--leaf)}.tray .line span{flex:1}
 .tray .lx{border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;line-height:1}
+
+.signrow{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.signcards{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.sg{margin:0;flex:0 0 150px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px;text-align:center}
+.sg.on{border-color:var(--leaf);box-shadow:0 0 0 3px var(--raise)}
+.sgm{aspect-ratio:4/3;background:var(--raise);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sgm video{width:100%;height:100%;object-fit:cover}
+.sgx{display:flex;flex-direction:column;gap:4px;padding:6px}.sgx span{font-size:22px;font-weight:800;color:var(--ink)}.sgx small{font-size:12px;color:var(--mute)}
+.sg figcaption{font-weight:700;margin-top:4px;font-size:16px}
+.signplay{align-self:flex-start}
