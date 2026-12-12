@@ -18,31 +18,11 @@ try{const u=await api('/me'),s=await api('/stats');d.innerHTML='<div class="pane
 catch(e){d.innerHTML='<p class="note">'+B(lang,'আপনার তথ্য দেখতে ','To see your data, ')+'<a href="login.html">'+B(lang,'লগইন করুন','log in')+'</a>. ('+esc(e.message)+')</p>'}};
 
 const saveNote=(x,kind)=>tok()?api('/messages','POST',{kind,side:'a',text:x}).then(r=>r.id).catch(()=>null):Promise.resolve(null);
-// প্রতিটি বার্তার নিজস্ব উত্তর। একই ধরনের বার্তা আবার এলে পরের উত্তরটি আসে।
-// সাইন ভিডিও রাখুন: frontend/signs/<নাম>-<নম্বর>.mp4 (যেমন signs/problem-1.mp4)
-const REPLIES=[
-['help',/সাহায্য|অ্যাম্বুলেন্স|বিপদ|\b(help|ambulance)\b/i,['আপনার কী রকম সাহায্য দরকার? জরুরি হলে ৯৯৯ নম্বরে যোগাযোগ করুন।','আমি আছি। কী হয়েছে বলুন। বিপদ হলে এখনই আশেপাশের কাউকে দেখান।']],
-['problem',/সমস্যা|অসুস্থ|ব্যথা|জ্বর|বমি|শ্বাস|\b(problem|sick|pain|fever)\b/i,['আপনার কী রকম সমস্যা হচ্ছে?','কখন থেকে এই সমস্যা হচ্ছে?','আপনি কি ডাক্তার দেখাতে চান?']],
-['hello',/আসসালামু|সালাম|হ্যালো|হাই(?![\u0980-\u09FF])|\b(hi|hello|salam)\b/i,['হ্যালো! কীভাবে সাহায্য করতে পারি?','হ্যালো! বলুন, কী জানতে চান?']],
-['how',/কেমন আছ|how are you/i,['আমি ভালো আছি। আপনি কেমন আছেন?','ভালো আছি, ধন্যবাদ। আপনার দিন কেমন যাচ্ছে?']],
-['thanks',/ধন্যবাদ|\b(thanks|thank you)\b/i,['আপনাকে স্বাগতম।','সাহায্য করতে পেরে ভালো লাগল।']],
-['price',/দাম|কত টাকা|ভাড়া|\b(price|fare)\b/i,['একটু অপেক্ষা করুন, দাম লিখে জানাচ্ছি।','আপনি কোনটার দাম জানতে চান?']],
-['other',/(?:)/,['আপনার কী রকম সমস্যা হচ্ছে?','বুঝেছি। আরেকটু বিস্তারিত বলবেন?','আচ্ছা। আর কিছু বলতে চান?','আপনার কী ধরনের সাহায্য লাগবে?']]];
-
-INIT.assistant=()=>{const L=document.getElementById('log'),t=document.getElementById('mt');let side='a';const used={};
-const autoReply=x=>{const r=REPLIES.find(r=>r[1].test(x)),n=used[r[0]]||0,k=n%r[2].length;used[r[0]]=n+1;return{text:r[2][k],video:'signs/'+r[0]+'-'+(k+1)+'.mp4'}};
-document.querySelector('.note').textContent=B(lang,'উত্তরগুলো সহজ নিয়মভিত্তিক স্বয়ংক্রিয় উত্তর। লগইন করে প্রোফাইলে অনুমতি দিলে আপনার বার্তা সংরক্ষণ হয় (স্বয়ংক্রিয় উত্তর নয়)।','Replies are simple rule-based auto replies. Your messages are saved only if you are logged in and allow saving in Profile (auto replies are not).');
+INIT.assistant=()=>{const L=document.getElementById('log'),t=document.getElementById('mt');let side='a';
+document.querySelector('.note').textContent=B(lang,'লগইন করে প্রোফাইলে অনুমতি দিলে বার্তা সংরক্ষণ হয়; নইলে শুধু এই পেজে থাকে।','Messages are saved only if you are logged in and allowed saving in Profile; otherwise they stay on this page.');
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{side=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-document.getElementById('ms').onclick=()=>{const x=t.value.trim();if(!x)return;t.value='';
-const pair=document.createElement('div'),d=document.createElement('div');d.className='msg '+side;
-const p=document.createElement('p');p.textContent=x;const b=document.createElement('button');b.textContent=B(lang,'নিশ্চিত করুন','Confirm');
-d.append(p,b);pair.append(d);L.append(pair);
-const saved=saveNote(x,'chat');
-b.onclick=async()=>{b.disabled=true;const id=await saved;if(id)try{await api('/messages/'+id+'/confirm','PUT')}catch(e){}b.textContent='✓'};
-const other=side==='a'?'b':'a';
-setTimeout(()=>{const r=document.createElement('div');r.className='msg '+other;const q=document.createElement('p');const a=autoReply(x);q.textContent=a.text;
-const v=document.createElement('video');v.src=a.video;v.autoplay=v.loop=v.muted=v.playsInline=v.controls=true;v.style.maxWidth='260px';
-v.onerror=()=>{const n=document.createElement('small');n.textContent=B(lang,'সাইন ভিডিও এখনো যোগ হয়নি: ','Sign video not added yet: ')+a.video;v.replaceWith(n)};const s=document.createElement('small');s.textContent=B(lang,'স্বয়ংক্রিয় উত্তর','Auto reply');r.append(v,q,s);pair.append(r)},600)}};
+document.getElementById('ms').onclick=async()=>{const x=t.value.trim();if(!x)return;const s=side,id=await saveNote(x,'chat');const d=document.createElement('div');d.className='msg '+s;const p=document.createElement('p');p.textContent=x;const b=document.createElement('button');b.textContent=B(lang,'নিশ্চিত করুন','Confirm');
+b.onclick=async()=>{if(id)try{await api('/messages/'+id+'/confirm','PUT')}catch(e){}b.textContent='✓';b.disabled=true};d.append(p,b);L.append(d);t.value=''}};
 
 INIT.education=()=>{document.querySelector('.note').textContent=B(lang,'লগইন করে প্রোফাইলে অনুমতি দিলে নোট সংরক্ষণ হয়। ইশারা থেকে লেখা পেতে লাইভ সাইন অনুবাদ লাগবে, যা এখনো তৈরি হয়নি।','Notes are saved only if you are logged in and allowed saving. Sign-to-text in class needs Live Sign Translation, which is not built yet.');
 document.getElementById('ea').onclick=async()=>{const t=document.getElementById('en'),x=t.value.trim();if(!x)return;await saveNote(x,'note');const li=document.createElement('li');li.textContent=x;document.getElementById('nl').append(li);t.value=''}};

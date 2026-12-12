@@ -64,3 +64,7 @@ video{width:100%;background:#000;border-radius:20px;aspect-ratio:4/3;object-fit:
 .big{font-size:2rem;font-weight:700;margin:0}
 footer{text-align:center;color:var(--muted);padding:28px 16px;border-top:1px solid var(--line);font-size:.9rem}
 @media(max-width:760px){#menu{display:inline-block}nav{display:none;flex-direction:column}nav.open{display:flex}nav a{font-size:1rem}.msg{max-width:95%}}
+.sgs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sg{display:inline-flex;flex-direction:column;align-items:center;min-width:72px;padding:6px 8px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg)}
+.sg i{font-style:normal;font-size:2rem}.sg.on{border-color:var(--brand);transform:scale(1.1)}
+.sgb{background:none;border:0;padding:0;box-shadow:none}
