@@ -364,7 +364,7 @@ const nod = (f) => { f.classList.add("on"); setTimeout(() => f.classList.remove(
 async function playSigns(row) {
   if (!row || row.dataset.busy) return; row.dataset.busy = "1";
   for (const f of row.querySelectorAll(".sg")) {
-    f.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); nod(f); await sleep(2300);
+    { const bx = f.parentElement; bx.scrollTo({ left: Math.max(0, f.offsetLeft - bx.clientWidth / 2 + f.offsetWidth / 2), behavior: "smooth" }); } nod(f); await sleep(2300);
   }
   delete row.dataset.busy;
 }

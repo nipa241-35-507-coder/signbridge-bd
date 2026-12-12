@@ -27,8 +27,8 @@ a{color:inherit;text-decoration:none}
 .who{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:15px}
 
 /* layout */
-.shell{display:grid;grid-template-columns:minmax(330px,4.2fr) 7fr;gap:28px;padding:24px 28px 48px;max-width:1520px;margin:auto}
-body.nocam .shell{grid-template-columns:1fr}
+.shell{display:grid;grid-template-columns:minmax(330px,4.2fr) minmax(0,7fr);gap:28px;padding:24px 28px 48px;max-width:1520px;margin:auto}
+body.nocam .shell{grid-template-columns:minmax(0,1fr)}
 body.nocam .dock{display:none}
 .dock{position:sticky;top:18px;align-self:start}
 @media(max-width:980px){.shell{grid-template-columns:1fr;padding:16px}.dock{position:static}.top{padding:10px 16px}}
@@ -209,3 +209,4 @@ body[data-site]:not([data-site=home]) .top{border-bottom:3px solid var(--leaf)}
 @keyframes ePush{50%{transform:scale(1.3)}}
 @keyframes ePull{50%{transform:scale(.8)}}
 .sgt{display:none}
+html,body{overflow-x:hidden}.view{min-width:0}.chat,.bub{min-width:0}.signrow,.signcards{min-width:0;max-width:100%}.signcards{position:relative}
