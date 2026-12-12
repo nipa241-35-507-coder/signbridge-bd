@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সাইনব্রিজ বিডি — ইশারা থেকে বাংলা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="nocam">
+<header class="top" id="top"></header>
+<div class="shell">
+  <aside class="dock" id="dock">
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="stage-msg" id="stageMsg">
+        <p>ক্যামেরা চালু করলে আপনার হাতের ইশারা বাংলা শব্দ হবে।</p>
+        <button class="btn primary big" id="startBtn">ক্যামেরা চালু করুন</button>
+      </div>
+      <div class="live" id="live"><span class="dot"></span><span id="liveText">হাত দেখা যাচ্ছে না</span></div>
+    </div>
+    <div class="seen">
+      <div class="seen-word" id="seenWord">—</div>
+      <div class="seen-top" id="seenTop"></div>
+    </div>
+    <div class="tray draft" id="tray" hidden>
+      <div class="tray-h">আপনার বাক্য <small>(ইশারা করলে শব্দ পাশাপাশি যোগ হবে)</small></div>
+      <div class="lines" id="tLines"></div>
+      <div class="wchips"></div><div class="sentence">ইশারা করুন…</div>
+      <div class="row"><button class="btn gz" id="tDot">দাড়ি ( । )</button><button class="btn gz" id="tUndo">শেষ শব্দ মুছুন</button><button class="btn gz" id="tClr">সব মুছুন</button><button class="btn primary gz" id="tSay">পড়ে শোনান</button></div>
+    </div>
+    <div class="modebar">
+      <button class="btn gz" id="modeBtn">পয়েন্টার মোডে যান</button>
+      <span class="chip" id="chipMode">ইশারা মোড</span>
+    </div>
+    <p class="hint" id="modeHint"></p>
+  </aside>
+  <main class="view" id="view"></main>
+</div>
+<div class="cursor" id="cursor" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
