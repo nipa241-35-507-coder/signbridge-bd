@@ -1,0 +1,2 @@
+এই জিপের backend আর frontend ফোল্ডার দুটি আপনার চলমান প্রজেক্ট ফোল্ডারে Paste করুন (Replace the files)।
+সার্ভার বন্ধ করে আবার চালান, Chrome-এ Ctrl+F5 দিন।

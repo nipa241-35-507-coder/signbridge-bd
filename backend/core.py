@@ -142,6 +142,20 @@ def delete_samples(label):
         c.execute("DELETE FROM windows WHERE label=?", (label,))
 
 
+def motions(labels):
+    """প্রতিটি শব্দের জন্য আপনার রেকর্ড করা নমুনাগুলোর মধ্যে সবচেয়ে 'মাঝামাঝি' একটি (24 ফ্রেম x 130 সংখ্যা) ফেরত দেয়; হাতের অ্যানিমেশনে চালানো হয়।"""
+    out = {}
+    with db() as c:
+        for lab in set(labels):
+            rows = c.execute("SELECT vec FROM windows WHERE label=? ORDER BY id DESC LIMIT 40", (lab,)).fetchall()
+            if not rows:
+                continue
+            A = np.stack([np.frombuffer(r["vec"], dtype=np.float16) for r in rows]).astype(np.float32)
+            k = int(np.argmin(np.sqrt(((A[:, None] - A[None]) ** 2).mean(axis=2)).sum(axis=1))) if len(A) > 2 else 0
+            out[lab] = np.round(A[k], 3).tolist()
+    return out
+
+
 def stats():
     with db() as c:
         return {r["label"]: r["n"] for r in c.execute("SELECT label, COUNT(*) n FROM windows GROUP BY label")}

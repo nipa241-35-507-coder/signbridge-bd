@@ -1,3 +1,4 @@
+import { buildSign, buildRecorded, paint, animate } from "./hand.js?v=16";
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 /* ============ settings ============ */
@@ -211,6 +212,7 @@ function renderTop() {
   $("#logoutBtn")?.addEventListener("click", logout);
 }
 async function route() {
+  MOTION = {}; MISS = new Set();
   S.cleanup?.(); S.cleanup = null; S.onWord = null; S.tray = false; S.words = []; renderWords(); renderLines(); $("#tray").hidden = true;
   const h = location.hash || "#/";
   if (!S.user && S.token) { try { S.user = await api("/me", { noAuth: true }); } catch { S.token = ""; localStorage.removeItem("sb_token"); } }
@@ -323,42 +325,53 @@ async function viewList(v, base) {
 }
 
 /* ============ restaurant: order by number ============ */
-/* ---- উত্তরে ইশারা: উত্তরের শব্দ ডিকশনারির সঙ্গে মিলিয়ে ইশারার কার্ড (frontend/signs/<ID>.mp4) ---- */
-let SIGNDICT = null;
-const normT = (t) => String(t).replace(/[।,.?!:;()"'“”\/\-–—]/g, " ").replace(/\s+/g, " ").trim();
+/* ---- উত্তরে ইশারা: উত্তরের শব্দ ডিকশনারির সঙ্গে মিলিয়ে হাতের অ্যানিমেশন, নিচে বাংলা শব্দ ----
+   আপনার রেকর্ড করা নমুনা থাকলে সেটাই চলে; না থাকলে বর্ণনা থেকে আনুমানিক ইশারা। */
+let SIGNDICT = null, MOTION = {}, MISS = new Set();
+const normT = (t) => String(t).replace(/[।,.?!:;()\"'“”\/\-–—×]/g, " ").replace(/\s+/g, " ").trim();
+const NUMW = ["", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ"];
+const numTok = (t) => { const n = parseInt(String(t).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)), 10); return /^[0-9০-৯]+$/.test(t) && n >= 1 && n <= 10 ? NUMW[n] : t; };
 async function ensureSignDict() {
   if (SIGNDICT) return;
-  try { const s = await api("/signs"); SIGNDICT = s.map((x) => ({ id: x.ID, w: x.Bangla_Word, toks: normT(x.Bangla_Word).split(" ") })).sort((a, b) => b.toks.length - a.toks.length); }
+  try { const s = await api("/signs"); SIGNDICT = s.map((x) => ({ id: x.ID, w: x.Bangla_Word, desc: x.Gesture_Description_Bn, toks: normT(x.Bangla_Word).split(" ") })).sort((a, b) => b.toks.length - a.toks.length); }
   catch { SIGNDICT = []; }
 }
 function signsFor(text) {
-  const ts = normT(text).split(" "), out = [];
+  const ts = normT(text).split(" ").map(numTok), out = [];
   for (let i = 0; i < ts.length;) {
     const hit = (SIGNDICT || []).find((d) => i + d.toks.length <= ts.length && d.toks.every((t, k) => ts[i + k] === t));
     if (hit) { out.push(hit); i += hit.toks.length; } else i++;
   }
-  return out;
+  return out.slice(0, 40);                      // খুব লম্বা উত্তরে প্রথম ১৪টি শব্দ
+}
+async function ensureMotions(texts) {
+  const need = [...new Set(texts.flatMap((t) => signsFor(t).map((d) => d.w)))].filter((w) => !(w in MOTION) && !MISS.has(w));
+  if (!need.length) return;
+  try { const m = await api("/sign_motions", { method: "POST", body: { words: need } }); need.forEach((w) => (m[w] ? (MOTION[w] = m[w]) : MISS.add(w))); } catch {}
 }
 function signStrip(text) {
   const items = signsFor(text); if (!items.length) return "";
-  return `<div class="signrow"><div class="signcards">${items.map((d) => `<figure class="sg"><div class="sgm"><video muted playsinline preload="auto" loop src="/signs/${esc(d.id)}.mp4"></video></div><figcaption>${esc(d.w)}</figcaption></figure>`).join("")}</div><button class="btn gz signplay" type="button">▶ ইশারায় চালান</button></div>`;
+  return `<div class=\"signrow\"><div class=\"signcards\">${items.map((d) => `<figure class=\"sg\" data-w=\"${esc(d.w)}\"><div class=\"sgm\"><canvas class=\"sgc\"></canvas></div><figcaption>${esc(d.w)}</figcaption><small class=\"sgt\"></small></figure>`).join("")}</div><button class=\"btn gz signplay\" type=\"button\">▶ ইশারায় আবার দেখুন</button></div>`;
 }
-document.addEventListener("error", (e) => {
-  const v = e.target; if (v.tagName !== "VIDEO" || !v.closest(".sg")) return;
-  const w = v.closest(".sg").querySelector("figcaption").textContent;
-  v.parentElement.innerHTML = `<div class="sgx"><span>${esc(w)}</span><small>ইশারা ভিডিও এখনো যোগ হয়নি</small></div>`;
-}, true);
+const SIGNOBJ = new WeakMap();
+function hydrateSigns(root) {
+  for (const f of root.querySelectorAll(".sg:not([data-ok])")) {
+    f.dataset.ok = 1; const w = f.dataset.w, d = (SIGNDICT || []).find((x) => x.w === w), cv = f.querySelector("canvas");
+    const sign = MOTION[w] ? buildRecorded(MOTION[w]) : buildSign(w, d?.desc);
+    SIGNOBJ.set(f, sign); paint(cv, sign, 0.35);
+    f.querySelector(".sgt").textContent = MOTION[w] ? "আপনার রেকর্ড" : sign.generic ? "নমুনা — প্রশিক্ষণে রেকর্ড করুন" : "আনুমানিক ইশারা";
+  }
+}
 async function playSigns(row) {
   if (!row || row.dataset.busy) return; row.dataset.busy = "1";
   for (const f of row.querySelectorAll(".sg")) {
+    const sign = SIGNOBJ.get(f); if (!sign) continue;
     f.classList.add("on"); f.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-    const vd = f.querySelector("video"); let ms = 1400;
-    if (vd) { try { vd.currentTime = 0; await vd.play(); ms = Math.min(4000, Math.max(1500, (vd.duration || 2) * 1000)); } catch {} }
-    await sleep(ms); vd?.pause(); f.classList.remove("on");
+    const stop = animate(f.querySelector("canvas"), sign, 2200); await sleep(2300); stop(); f.classList.remove("on");
   }
   delete row.dataset.busy;
 }
-document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); });
+document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); const f = e.target.closest(".sg"); if (f && SIGNOBJ.get(f)) { f.classList.add("on"); const st = animate(f.querySelector("canvas"), SIGNOBJ.get(f), 2200); setTimeout(() => { st(); f.classList.remove("on"); }, 2300); } });
 function bubble(m) {
   const mine = m.sender === "user";
   return `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}${mine ? "" : signStrip(m.text)}<small>${mine ? "আপনি" : m.payload?.auto ? "সেবাদাতা (স্বয়ংক্রিয়)" : "সেবাদাতা"}</small></div>`;
@@ -369,7 +382,8 @@ function startPolling(id, chat, onNew) {
     try {
       await ensureSignDict();
       const ms = await api(`/thread/${id}?after=${last}`);
-      for (const m of ms) { last = m.id; chat.insertAdjacentHTML("beforeend", bubble(m)); if (m.sender === "provider") { say(m.text); onNew?.(m); } }
+      await ensureMotions(ms.filter((m) => m.sender === "provider").map((m) => m.text));
+      for (const m of ms) { last = m.id; chat.insertAdjacentHTML("beforeend", bubble(m)); hydrateSigns(chat); if (m.sender === "provider") { say(m.text); onNew?.(m); } }
       if (ms.length) { chat.scrollTop = chat.scrollHeight; if (ms[ms.length - 1].sender === "provider") playSigns([...chat.querySelectorAll(".signrow")].pop()); }   // নতুন উত্তরের ইশারা নিজে চলবে
     } catch {}
   };

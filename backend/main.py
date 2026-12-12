@@ -79,6 +79,10 @@ def del_samples(label: str, u=Depends(me)):
     core.delete_samples(label); return {"ok": True}
 
 
+@app.post("/api/sign_motions")
+def sign_motions(w: Words, u=Depends(me)): return core.motions(w.words[:40])
+
+
 @app.post("/api/predict")
 def predict(v: Vec, u=Depends(me)): return core.predict(v.vec)
 
