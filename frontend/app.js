@@ -344,13 +344,14 @@ function signsFor(text) {
   }
   return out.slice(0, 40);                      // খুব লম্বা উত্তরে প্রথম ১৪টি শব্দ
 }
-async function ensureMotions(texts) {
-  const need = [...new Set(texts.flatMap((t) => signsFor(t).map((d) => d.w)))].filter((w) => !(w in MOTION) && !MISS.has(w));
+const wordsOf = (m) => (m.payload?.signs?.length ? m.payload.signs : signsFor(m.text).map((d) => d.w).filter((w, i, a) => w !== a[i - 1]));
+async function ensureMotions(msgs) {
+  const need = [...new Set(msgs.flatMap(wordsOf))].filter((w) => !(w in MOTION) && !MISS.has(w));
   if (!need.length) return;
   try { const m = await api("/sign_motions", { method: "POST", body: { words: need } }); need.forEach((w) => (m[w] ? (MOTION[w] = m[w]) : MISS.add(w))); } catch {}
 }
-function signStrip(text) {
-  const items = signsFor(text); if (!items.length) return "";
+function signStrip(ws) {
+  const items = ws.map((w) => ({ w })); if (!items.length) return "";
   return `<div class=\"signrow\"><div class=\"signcards\">${items.map((d) => `<figure class=\"sg\" data-w=\"${esc(d.w)}\"><div class=\"sgm\"><canvas class=\"sgc\"></canvas></div><figcaption>${esc(d.w)}</figcaption><small class=\"sgt\"></small></figure>`).join("")}</div><button class=\"btn gz signplay\" type=\"button\">▶ ইশারায় আবার দেখুন</button></div>`;
 }
 const SIGNOBJ = new WeakMap();
@@ -373,8 +374,9 @@ async function playSigns(row) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest(".signplay"); if (b) playSigns(b.closest(".signrow")); const f = e.target.closest(".sg"); if (f && SIGNOBJ.get(f)) { f.classList.add("on"); const st = animate(f.querySelector("canvas"), SIGNOBJ.get(f), 2200); setTimeout(() => { st(); f.classList.remove("on"); }, 2300); } });
 function bubble(m) {
-  const mine = m.sender === "user";
-  return `<div class="bub ${mine ? "me" : "them"}">${esc(m.text)}${mine ? "" : signStrip(m.text)}<small>${mine ? "আপনি" : m.payload?.auto ? "সেবাদাতা (স্বয়ংক্রিয়)" : "সেবাদাতা"}</small></div>`;
+  const mine = m.sender === "user", strip = mine ? "" : signStrip(wordsOf(m));
+  const body = mine || !strip ? esc(m.text) : strip + `<details class="wtxt"><summary>লেখা দেখুন</summary>${esc(m.text)}</details>`;
+  return `<div class="bub ${mine ? "me" : "them"}">${body}<small>${mine ? "আপনি" : m.payload?.auto ? "সেবাদাতা (স্বয়ংক্রিয়)" : "সেবাদাতা"}</small></div>`;
 }
 function startPolling(id, chat, onNew) {
   let last = 0;
@@ -382,7 +384,7 @@ function startPolling(id, chat, onNew) {
     try {
       await ensureSignDict();
       const ms = await api(`/thread/${id}?after=${last}`);
-      await ensureMotions(ms.filter((m) => m.sender === "provider").map((m) => m.text));
+      await ensureMotions(ms.filter((m) => m.sender === "provider"));
       for (const m of ms) { last = m.id; chat.insertAdjacentHTML("beforeend", bubble(m)); hydrateSigns(chat); if (m.sender === "provider") { say(m.text); onNew?.(m); } }
       if (ms.length) { chat.scrollTop = chat.scrollHeight; if (ms[ms.length - 1].sender === "provider") playSigns([...chat.querySelectorAll(".signrow")].pop()); }   // নতুন উত্তরের ইশারা নিজে চলবে
     } catch {}

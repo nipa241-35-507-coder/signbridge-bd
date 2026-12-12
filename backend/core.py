@@ -326,10 +326,67 @@ def auto_text(p, kind, text, payload):
     return f"{name}-এ স্বাগতম। খোলা: {i.get('hours', '')}। ঠিকানা: {i.get('addr', '')}। কী নিতে চান?"
 
 
+
+# ---------------- ইশারা-উত্তর: প্রতিটি উত্তরের জন্য ছোট, গোছানো ইশারা-বাক্য (শুধু ডিকশনারির শব্দ) ----------------
+import re as _re
+_DIG = ["শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়"]
+_BN2EN = {c: str(i) for i, c in enumerate("০১২৩৪৫৬৭৮৯")}
+
+
+def _num(v):
+    t = "".join(_BN2EN.get(ch, ch) for ch in str(v))
+    d = _re.sub(r"\D", "", t)
+    return [_DIG[int(ch)] for ch in d[:5]]
+
+
+def _fix_words(ws):
+    ok = {r["Bangla_Word"] for r in words()}
+    return [w for w in ws if w in ok]
+
+
+def sign_reply(p, kind, text, payload):
+    i = p.get("info", {}) or {}
+    ty = p["type"]; t = text or ""
+    if kind == "order":
+        pl = payload or {}
+        g = ["ধন্যবাদ", "অর্ডার", "ঠিক আছে"]
+        for it in (pl.get("items") or [])[:3]:
+            g += [it.get("name", "")] + _num(it.get("qty", 1))
+        g += ["টাকা"] + _num(pl.get("total", 0))
+        m = _re.search(r"([০-৯0-9]+)\s*মিনিট", i.get("extra", "") or "")
+        g += ["ডেলিভারি"] + (_num(m.group(1)) + ["মিনিট"] if m else ["আছে"])
+        return _fix_words(g)
+    if ty == "hospital":
+        for d in i.get("docs", []):
+            if d["name"].replace("ডা. ", "") in t or d["name"] in t:
+                return _fix_words(["ডাক্তার", "সিরিয়াল", "ঠিক আছে", "ফি"] + _num(d.get("fee", "")) + ["টাকা"])
+        if _has(t, "অ্যাম্বুলেন্স", "বুকে ব্যথা", "বুক", "জরুরি", "বিপদ", "অজ্ঞান", "রক্ত পড়"):
+            return _fix_words(["বিপদ", "ফোন করুন", "নয়", "নয়", "নয়", "অ্যাম্বুলেন্স", "হাসপাতাল", "আসা"])
+        if _has(t, "জ্বর", "ব্যথা", "কাশি", "সর্দি", "বমি", "অসুস্থ", "পেট"):
+            return _fix_words(["বুঝেছি", "ডাক্তার", "আছে", "আসা"])
+        if _has(t, "অ্যাপয়েন্টমেন্ট", "সিরিয়াল", "সময়"):
+            return _fix_words(["ঠিক আছে", "অ্যাপয়েন্টমেন্ট", "ডাক্তার", "কোনটা"])
+        if _has(t, "বধির", "লিখে"):
+            return _fix_words(["কোনো সমস্যা নেই", "কী?", "কষ্ট"])
+        return _fix_words(["স্বাগতম", "হাসপাতাল", "কী?", "দরকার"])
+    if ty == "teacher":
+        if _has(t, "বুঝতে পারিনি", "আবার", "বুঝিনি"):
+            return _fix_words(["ঠিক আছে", "আবার দেখান", "কোনটা", "কষ্ট"])
+        if _has(t, "প্রশ্ন"):
+            return _fix_words(["ঠিক আছে", "প্রশ্ন", "লিখুন", "আমি", "উত্তর"])
+        if _has(t, "ধন্যবাদ", "বুঝেছি"):
+            return _fix_words(["ধন্যবাদ", "পরে", "ক্লাস", "আসা"])
+        sub = [w for w in ["বাংলা", "গণিত", "ইংরেজি", "বিজ্ঞান", "ইতিহাস", "ভূগোল", "কম্পিউটার", "ধর্ম"] if w in (i.get("sub", "") or "")]
+        return _fix_words(["আমি", "শিক্ষক"] + sub[:1] + ["পড়া", "ক্লাস", "প্রশ্ন", "কী?"])
+    if _has(t, "দাম", "মেন্যু", "মেনু", "কী আছে"):
+        return _fix_words(["দাম", "দেখান", "অর্ডার", "পাঠান"])
+    return _fix_words(["স্বাগতম", "খাবার" if ty == "restaurant" else "দোকান", "কী?", "দরকার"])
+
+
 def auto_reply(provider_id, user_id, kind, text, payload):
     p = provider(provider_id)
     if p:
-        add_message(provider_id, user_id, "provider", "chat", auto_text(p, kind, text, payload), {"auto": True})
+        add_message(provider_id, user_id, "provider", "chat", auto_text(p, kind, text, payload), {"auto": True, "signs": sign_reply(p, kind, text, payload)})
 
 
 PREFIX = {"hospital": "hosp", "restaurant": "rest", "shop": "shop", "teacher": "teach"}
