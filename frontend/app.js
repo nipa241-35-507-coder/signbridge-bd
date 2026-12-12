@@ -13,7 +13,25 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const say = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "bn-BD"; speechSynthesis.speak(u); } catch {} };
+let sayWarned = false;
+function notice(msg) {
+  let n = document.getElementById("notice");
+  if (!n) { n = document.createElement("div"); n.id = "notice"; n.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F1F3D;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(560px,92vw);z-index:99;font-size:16px;line-height:1.5"; document.body.appendChild(n); }
+  n.textContent = msg; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(() => (n.hidden = true), 9000);
+}
+const say = (t) => {
+  try {
+    if (!("speechSynthesis" in window)) { notice("এই ব্রাউজারে কথা বলার সুবিধা নেই। Microsoft Edge বা Chrome ব্যবহার করুন।"); return; }
+    speechSynthesis.cancel(); speechSynthesis.resume();
+    const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
+    const v = vs.find((x) => /^bn/i.test(x.lang)) || vs.find((x) => /bangla|bengali|বাংলা/i.test(x.name));
+    if (v) { u.voice = v; u.lang = v.lang; }
+    else { u.lang = "bn-BD"; if (!sayWarned) { sayWarned = true; notice("এই কম্পিউটারে বাংলা ভয়েস পাওয়া যায়নি। Microsoft Edge-এ খুলে চেষ্টা করুন, অথবা Windows Settings → Time & language → Speech থেকে বাংলা ভয়েস যোগ করুন।"); } }
+    u.onerror = (ev) => { if (ev.error && !["canceled", "interrupted"].includes(ev.error)) notice("পড়ে শোনানো যায়নি: " + ev.error); };
+    speechSynthesis.speak(u);
+  } catch (err) { notice("পড়ে শোনানো যায়নি।"); }
+};
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch {}
 const beep = () => { try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, 180); } catch {} };
 
 const S = {
@@ -64,6 +82,8 @@ function showSeen(word, top) {
   $("#seenTop").innerHTML = (top || []).map((t) => `<span>${esc(t.label)} ${bn(Math.round(t.score * 100))}%</span>`).join("");
 }
 /* ---- শব্দ জমিয়ে বাক্য: ইশারা করলে শব্দ পাশাপাশি যোগ হয়, ইশারা বা বোতাম দিয়ে মোছা যায় ---- */
+const wlabel = (w) => String(w).split(" / ")[0].trim();
+const joinWords = (ws) => ws.map(wlabel).join(", ");
 let composeSeq = 0;
 S.lines = [];
 function renderLines() {
@@ -73,7 +93,7 @@ function renderLines() {
 // দাড়ি: এখনকার শব্দগুলো একটা লাইন হয়ে জমা থাকে, তারপর নতুন শব্দ নতুন লাইনে
 function endLine() {
   if (!S.words.length) return;
-  let t = (S.sentence || S.words.join(" ")).trim();
+  let t = (S.sentence || joinWords(S.words)).trim();
   if (!/[।?!]$/.test(t)) t += "।";
   S.lines.push(t); S.words = []; renderWords(); renderLines();
 }
@@ -81,17 +101,13 @@ function renderWords() {
   const chips = S.words.map((w, i) => `<button class="wc gz" data-wi="${i}" title="এই শব্দ মুছুন">${esc(w)} ×</button>`).join("");
   $$(".wchips").forEach((e) => (e.innerHTML = chips));
   if (!S.words.length) { S.sentence = ""; $$(".sentence").forEach((e) => (e.textContent = "ইশারা করুন…")); return; }
-  S.sentence = S.words.join(" "); $$(".sentence").forEach((e) => (e.textContent = S.sentence));   // সঙ্গে সঙ্গে দেখাও
-  const me = ++composeSeq;
-  api("/compose", { method: "POST", body: { words: [...S.words] } }).then((r) => {
-    if (me === composeSeq) { S.sentence = r.sentence; $$(".sentence").forEach((e) => (e.textContent = r.sentence)); }
-  }).catch(() => {});
+  S.sentence = joinWords(S.words); $$(".sentence").forEach((e) => (e.textContent = S.sentence));   // ইশারা করা সব শব্দ হুবহু
 }
 const addWord = (w) => { S.words.push(w); renderWords(); };
 const undoWord = () => { if (!S.words.length && S.lines.length) { S.lines.pop(); renderLines(); return; } S.words.pop(); renderWords(); };
 const removeWordAt = (i) => { S.words.splice(i, 1); renderWords(); };
 const clearWords = () => { S.words = []; S.lines = []; renderWords(); renderLines(); };
-const sayWords = () => { const all = [...S.lines, ...(S.words.length ? [S.sentence || S.words.join(" ")] : [])].join(" "); if (all) say(all); };
+const sayWords = () => { const all = [...S.lines, ...(S.words.length ? [S.sentence || joinWords(S.words)] : [])].join(" "); if (all) say(all); };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-wi]"); if (b) removeWordAt(+b.dataset.wi); const l = e.target.closest("[data-li]"); if (l) { S.lines.splice(+l.dataset.li, 1); renderLines(); } });
 $("#tDot").onclick = endLine; $("#tUndo").onclick = undoWord; $("#tClr").onclick = clearWords; $("#tSay").onclick = sayWords;
 
@@ -356,7 +372,7 @@ function draftBox({ onSend, sendLabel }) {
   box.innerHTML = `<div class="wchips"></div><div class="sentence">ইশারা করুন…</div>
     <div class="row"><button class="btn primary gz" id="dSend">${sendLabel}</button><button class="btn gz" id="dUndo">শেষ শব্দ মুছুন</button><button class="btn gz" id="dClr">সব মুছুন</button></div>`;
   S.tray = true; renderWords();
-  const api2 = { push: addWord, clear: clearWords, undo: undoWord, get words() { return S.words; }, get text() { return S.sentence || S.words.join(" "); } };
+  const api2 = { push: addWord, clear: clearWords, undo: undoWord, get words() { return S.words; }, get text() { return S.sentence || joinWords(S.words); } };
   $("#dSend").onclick = () => onSend(api2); $("#dUndo").onclick = undoWord; $("#dClr").onclick = clearWords;
   return api2;
 }
