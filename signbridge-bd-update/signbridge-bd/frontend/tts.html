@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SignBridge BD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="tts">
+<header id="site-header"></header>
+<main id="main"><div id="head"></div><div id="content">
+<label for="t" data-bn="বাংলা লেখা টাইপ করুন" data-en="Type Bangla text"></label>
+<textarea id="t" lang="bn"></textarea>
+<div class="row"><button id="play" data-bn="চালান" data-en="Play"></button><button id="pause" data-bn="বিরতি" data-en="Pause"></button><button id="resume" data-bn="আবার চালু" data-en="Resume"></button><button id="again" data-bn="আবার শুনুন" data-en="Repeat"></button></div>
+<p id="msg" class="note" role="status" data-bn="লিখে \"চালান\" চাপুন।" data-en="Type text and press Play."></p></div></main>
+<footer id="site-footer"></footer>
+<script src="js/pages.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
+<script>
+const s=window.speechSynthesis,t=document.getElementById("t"),m=document.getElementById("msg");let last="";
+function say(x){
+ x=x.trim();if(!s||!x)return;last=x;s.cancel();
+ const u=new SpeechSynthesisUtterance(x);u.lang="bn-BD";
+ const v=s.getVoices().find(v=>v.lang.toLowerCase().startsWith("bn"));
+ if(v){u.voice=v;m.textContent=""}
+ else m.textContent=document.documentElement.lang==="bn"?"এই ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি। Windows-এর Settings > Time & language > Speech থেকে বাংলা ভয়েস যোগ করুন, অথবা Microsoft Edge ব্যবহার করুন।":"No Bangla voice found on this device. Add one in Windows Settings > Time & language > Speech, or use Microsoft Edge.";
+ s.speak(u)}
+document.getElementById("play").onclick=()=>say(t.value);
+document.getElementById("again").onclick=()=>say(last||t.value);
+document.getElementById("pause").onclick=()=>s&&s.pause();
+document.getElementById("resume").onclick=()=>s&&s.resume();
+</script>
+</body>
+</html>
