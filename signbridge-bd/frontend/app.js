@@ -1,4 +1,4 @@
-import { buildSign, buildRecorded, paint, animate } from "./hand.js";
+import { buildSign, buildRecorded, paint, animate } from "./hand.js?v=16";
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 /* ============ settings ============ */
@@ -342,7 +342,7 @@ function signsFor(text) {
     const hit = (SIGNDICT || []).find((d) => i + d.toks.length <= ts.length && d.toks.every((t, k) => ts[i + k] === t));
     if (hit) { out.push(hit); i += hit.toks.length; } else i++;
   }
-  return out.slice(0, 14);                      // খুব লম্বা উত্তরে প্রথম ১৪টি শব্দ
+  return out.slice(0, 40);                      // খুব লম্বা উত্তরে প্রথম ১৪টি শব্দ
 }
 async function ensureMotions(texts) {
   const need = [...new Set(texts.flatMap((t) => signsFor(t).map((d) => d.w)))].filter((w) => !(w in MOTION) && !MISS.has(w));
