@@ -236,7 +236,7 @@ function viewLogin(v) {
   $("#eye").onclick = () => { const p = $("#pw"), s = p.classList.contains("pwmask"); p.classList.toggle("pwmask", !s); $("#eye").textContent = s ? "লুকান" : "দেখান"; p.focus(); };
   $("#pw").oninput = () => { $("#pwWarn").hidden = !/[^\x00-\x7F]/.test($("#pw").value); };
   $$(".demos button", v).forEach((b) => b.onclick = () => { $("#un").value = b.dataset.u; $("#pw").value = b.dataset.p; $("#pwWarn").hidden = true; mode = "login"; submit(); });
-  $("#go").onclick = submit; $("#pw").onkeydown = (e) => e.key === "Enter" && submit();
+  $("#go").onclick = submit; $("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 }
 
 /* ============ home + lists ============ */
