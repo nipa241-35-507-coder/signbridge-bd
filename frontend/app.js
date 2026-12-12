@@ -455,8 +455,13 @@ async function viewTrain(v) {
   };
   $("#stopBtn").onclick = () => { stop = true; running = false; $("#barFill").style.width = "0"; };
   $("#grid").onclick = async (e) => {
-    const b = e.target.closest("[data-w]"); if (!b || running || !guard()) return;
-    sel = signs.find((s) => s.Bangla_Word === b.dataset.w); grid(); running = true; stop = false; await recordWord(sel);
+    const b = e.target.closest("[data-w]"); if (!b) return;
+    // রেকর্ডিং বক্স ওপরে থাকে; ক্লিক করলে সেখানে নিয়ে যাও যেন চোখে পড়ে
+    const goRec = () => $("#rec").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!guard()) { goRec(); return; }
+    // আগের রেকর্ডিং চলতে থাকলে সেটা থামিয়ে নতুন শব্দ শুরু (আর আটকে থাকবে না)
+    if (running) { stop = true; while (running) await sleep(100); }
+    sel = signs.find((s) => s.Bangla_Word === b.dataset.w); grid(); goRec(); running = true; stop = false; await recordWord(sel);
     if (!stop) show(sel.Bangla_Word, "শেখানো হয়েছে ✓", false, `<div class="row"><button class="btn danger gz" id="delW">এই শব্দের নমুনা মুছুন</button></div>`);
     $("#delW")?.addEventListener("click", async () => { await api("/samples/" + encodeURIComponent(sel.Bangla_Word), { method: "DELETE" }); await refreshStats(); grid(); show(sel.Bangla_Word, "নমুনা মুছে ফেলা হয়েছে।", false); });
     running = false;
